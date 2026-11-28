@@ -70,13 +70,10 @@ export function publicVoiceConfig(config: VoiceConfig) {
   };
 }
 export function localRequestAllowed(headers: Headers) {
-  if (!sameOriginRequest(headers, false)) return false;
-  if (
-    headers.get("sec-fetch-site") !== "same-origin" ||
-    headers.get("x-saavantus-demo") !== "1"
-  )
-    return false;
-  return true;
+  // The custom header forces a CORS preflight, which this site never grants.
+  return (
+    sameOriginRequest(headers, false) && headers.get("x-saavantus-demo") === "1"
+  );
 }
 export function createLimiter(max: number, windowMs: number) {
   let starts: number[] = [];

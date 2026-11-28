@@ -138,6 +138,26 @@ const transforms = [
       return marker + source;
     },
   },
+  {
+    // Upstream creates its AudioContexts and asks for the microphone only after
+    // the WebSocket opens, long after the user's tap. iOS/macOS Safari then keep
+    // both contexts suspended (no capture, no playback). Accept contexts and a
+    // stream the page created during the tap; stop() still releases them.
+    path: "dist/interfaces/browser.js",
+    original: "b1cd67205dff9b9c09d7170ae58c44285eb924a27cb0352f638a970a31178df1",
+    previous: null,
+    transform(source) {
+      source = replace(source, `    async start(inputCallback) {
+        this.inputCallback = inputCallback;
+        this.audioContext = new AudioContext();
+        this.playbackContext = new AudioContext();`, `    async start(inputCallback, prepared = {}) {
+        this.inputCallback = inputCallback;
+        this.audioContext = prepared.input ?? new AudioContext();
+        this.playbackContext = prepared.output ?? new AudioContext();`);
+      source = replace(source, "        this.mediaStream = await this.getMicStreamWithFallback();", "        this.mediaStream = prepared.stream ?? await this.getMicStreamWithFallback();");
+      return marker + source;
+    },
+  },
 ];
 
 // Store the original alongside patched output so re-running can recompute and

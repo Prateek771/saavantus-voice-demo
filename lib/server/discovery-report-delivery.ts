@@ -19,7 +19,6 @@ async function readSubmission(request: Request) {
     return { response: json({ error: "Method not allowed." }, 405) };
   if (
     !sameOriginRequest(request.headers) ||
-    request.headers.get("sec-fetch-site") !== "same-origin" ||
     request.headers.get("x-saavantus-discovery") !== "1"
   )
     return {

@@ -93,7 +93,6 @@ export function createDiscoveryHandlers(deps: Dependencies) {
     POST: async (request: Request) => {
       if (
         !sameOriginRequest(request.headers) ||
-        request.headers.get("sec-fetch-site") !== "same-origin" ||
         request.headers.get("x-saavantus-discovery") !== "1"
       )
         return json(
