@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BrowserAudioInterface } from "../node_modules/sarvam-conv-ai-sdk/dist/interfaces/browser.js";
-import { releaseVoiceAudio, startVoiceAudio } from "../lib/voice-audio.ts";
+import { prepareVoiceAudio, releaseVoiceAudio, startVoiceAudio } from "../lib/voice-audio.ts";
 
 test("closing while microphone permission is pending releases a late stream even when SDK startup throws", async (t) => {
   const original = globalThis.AudioContext;
@@ -110,4 +110,30 @@ test("patched SDK starts on contexts and stream created during the tap and relea
   releaseVoiceAudio(prepared); // page cleanup after the SDK's own stop is a no-op
   assert.deepEqual(closed, ["input", "output"]);
   assert.equal(trackStops, 2, "track.stop is idempotent in browsers; both cleanups may call it");
+});
+
+test("a failing second AudioContext closes the first before rethrowing", (t) => {
+  const original = globalThis.AudioContext;
+  const devices = Object.getOwnPropertyDescriptor(globalThis.navigator, "mediaDevices");
+  t.after(() => {
+    globalThis.AudioContext = original;
+    if (devices) Object.defineProperty(globalThis.navigator, "mediaDevices", devices);
+    else delete globalThis.navigator.mediaDevices;
+  });
+  let created = 0;
+  let closes = 0;
+  globalThis.AudioContext = class {
+    state = "suspended";
+    constructor() {
+      if (++created > 1) throw new DOMException("Too many contexts", "NotSupportedError");
+    }
+    async resume() {}
+    async close() { closes++; this.state = "closed"; }
+  };
+  Object.defineProperty(globalThis.navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia: () => assert.fail("microphone must not be requested") },
+  });
+  assert.throws(() => prepareVoiceAudio(), { name: "NotSupportedError" });
+  assert.equal(closes, 1, "the first context must be closed");
 });

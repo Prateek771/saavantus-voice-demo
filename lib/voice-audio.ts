@@ -23,20 +23,29 @@ export function prepareVoiceAudio() {
       .webkitAudioContext;
   if (!Context || !navigator.mediaDevices?.getUserMedia)
     throw new DOMException("Microphone API unavailable", "NotSupportedError");
-  const input = new Context();
-  const output = new Context();
-  for (const context of [input, output]) void context.resume().catch(() => {});
-  const ready: Promise<PreparedAudio> = navigator.mediaDevices
-    .getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    })
-    .then((stream) => ({ input, output, stream }));
-  return { input, output, ready };
+  const contexts: AudioContext[] = [];
+  try {
+    const input = new Context();
+    contexts.push(input);
+    const output = new Context();
+    contexts.push(output);
+    for (const context of contexts) void context.resume().catch(() => {});
+    const ready: Promise<PreparedAudio> = navigator.mediaDevices
+      .getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      })
+      .then((stream) => ({ input, output, stream }));
+    return { input, output, ready };
+  } catch (error) {
+    // Some browsers cap live AudioContexts; never leak the one that did open.
+    releaseVoiceAudio({ input: contexts[0], output: contexts[1] });
+    throw error;
+  }
 }
 
 /** Idempotent; safe to call after the SDK already stopped the same resources. */
