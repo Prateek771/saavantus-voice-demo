@@ -86,6 +86,12 @@ export function Header() {
               AI Discovery
             </Link>
             <Link
+              href={path === "/" ? "#publications" : "/#publications"}
+              onClick={() => setOpen(false)}
+            >
+              Publications
+            </Link>
+            <Link
               href="/contact"
               className="button secondary nav-cta"
               aria-current={path === "/contact" ? "page" : undefined}
@@ -139,6 +145,7 @@ export function Footer() {
               Healthcare receptionist
             </Link>
             <Link href="/ai-discovery">AI Discovery</Link>
+            <Link href="/#publications">Publications</Link>
             <Link href="/contact">Contact form</Link>
             <a
               className="footer-founder-link"
