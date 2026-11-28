@@ -7,7 +7,12 @@ import type {
 import type { Industry } from "@/lib/demo";
 import { VoiceOrb } from "@/components/voice-orb";
 import { MotionToggle } from "@/components/motion-provider";
-import { startVoiceAudio } from "@/lib/voice-audio";
+import {
+  prepareVoiceAudio,
+  releaseVoiceAudio,
+  startVoiceAudio,
+  type PreparedAudio,
+} from "@/lib/voice-audio";
 import "@/app/demo.css";
 
 type Setup = {
@@ -20,6 +25,25 @@ type Setup = {
   >;
 };
 type Line = { role: string; content: string };
+function voiceError(reason: unknown) {
+  switch (reason instanceof Error ? reason.name : "") {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Microphone permission was denied. Allow it in your browser settings and try again.";
+    case "NotFoundError":
+    case "OverconstrainedError":
+      return "No microphone was found. Connect one and try again.";
+    case "NotReadableError":
+    case "AbortError":
+      return "Your microphone is in use by another app. Close it and try again.";
+    case "NotSupportedError":
+      return "This browser cannot use the microphone here. Open the page in Chrome, Safari, Edge or Firefox.";
+    case "RateLimitError":
+      return "The voice demo is busy right now. Please try again in a few minutes.";
+    default:
+      return "";
+  }
+}
 export function VoiceDemo({ industry }: { industry: Industry }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,6 +59,7 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
   const busy = useRef(false);
   const failure = useRef("");
   const audioReady = useRef(false);
+  const prepared = useRef<Partial<PreparedAudio> | undefined>(undefined);
   const generation = useRef(0);
   const mounted = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,6 +69,8 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
     busy.current = false;
     const current = agent.current;
     agent.current = null;
+    const media = prepared.current;
+    prepared.current = undefined;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     audioReady.current = false;
@@ -58,6 +85,7 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
     } catch {
       /* UI already ended; SDK cleanup is idempotent. */
     }
+    releaseVoiceAudio(media);
   }, []);
   useEffect(() => {
     mounted.current = true;
@@ -114,7 +142,17 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
     setLines([]);
     setStatus("Connecting…");
     try {
-      const sdk = await import("sarvam-conv-ai-sdk/browser");
+      // Everything before the first await runs inside the user's tap.
+      const pending = prepareVoiceAudio();
+      prepared.current = pending;
+      const sdkLoad = import("sarvam-conv-ai-sdk/browser");
+      sdkLoad.catch(() => {});
+      setStatus("Waiting for microphone permission…");
+      const media = await pending.ready;
+      if (attempt !== generation.current) return releaseVoiceAudio(media);
+      prepared.current = media;
+      setStatus("Connecting…");
+      const sdk = await sdkLoad;
       if (attempt !== generation.current) return;
       const audio = new sdk.BrowserAudioInterface();
       const current = new sdk.ConversationAgent({
@@ -138,16 +176,13 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
                 audio,
                 callback,
                 () => attempt === generation.current && mounted.current,
+                media,
               );
             } catch (reason) {
               if (attempt === generation.current) {
-                const name = reason instanceof Error ? reason.name : "";
                 failure.current =
-                  name === "NotAllowedError"
-                    ? "Microphone permission was denied. Allow it in your browser and try again."
-                    : name === "NotFoundError"
-                      ? "No microphone was found. Connect one and try again."
-                      : "Microphone audio could not start. Check your browser permissions and audio device.";
+                  voiceError(reason) ||
+                  "Microphone audio could not start. Check your browser permissions and audio device.";
                 setError(failure.current);
               }
               throw reason;
@@ -217,13 +252,9 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
     } catch (reason) {
       if (attempt !== generation.current) return;
       await end("Could not start voice.");
-      const name = reason instanceof Error ? reason.name : "";
       setError(
-        name === "NotAllowedError"
-          ? "Microphone permission was denied. Allow it in your browser and try again."
-          : name === "NotFoundError"
-            ? "No microphone was found. Connect one and try again."
-            : "The voice session could not connect. Check microphone access and the Sarvam workspace configuration, then try again.",
+        voiceError(reason) ||
+          "The voice session could not connect. Check your internet connection and try again.",
       );
     }
   }
