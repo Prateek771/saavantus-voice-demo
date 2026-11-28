@@ -126,11 +126,25 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    dialog.current?.showModal();
+    const node = dialog.current;
+    // iOS Safari <= 15.3 has no HTMLDialogElement API; show it as a fixed panel.
+    if (typeof node?.showModal === "function") node.showModal();
+    else node?.setAttribute("data-fallback", "");
     return () => {
       document.body.style.overflow = previous;
     };
   }, [open]);
+  function closed() {
+    dialog.current?.removeAttribute("data-fallback");
+    setOpen(false);
+    if (busy.current || agent.current) void end();
+  }
+  function closeDialog() {
+    const node = dialog.current;
+    // Without the dialog API no close event fires, so run the handler directly.
+    if (typeof node?.close === "function") node.close();
+    else closed();
+  }
   async function start() {
     if (busy.current || !consent || !setup?.ready || !setup.config) return;
     busy.current = true;
@@ -293,10 +307,7 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
           className="voice-dialog"
           aria-labelledby={`${industry}-voice-dialog-title`}
           data-lenis-prevent
-          onClose={() => {
-            setOpen(false);
-            if (busy.current || agent.current) void end();
-          }}
+          onClose={closed}
         >
           {open && (
             <>
@@ -309,7 +320,7 @@ export function VoiceDemo({ industry }: { industry: Industry }) {
                 <button
                   type="button"
                   className="voice-dialog-close"
-                  onClick={() => dialog.current?.close()}
+                  onClick={closeDialog}
                   aria-label="Close voice demo"
                 >
                   ×

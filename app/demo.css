@@ -633,6 +633,12 @@
   border-radius: 16px;
   box-shadow: 0 24px 90px rgb(23 36 42 / 18%);
 }
+.voice-dialog[data-fallback] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: block;
+}
 .voice-dialog::backdrop {
   background: rgb(23 36 42 / 35%);
 }
