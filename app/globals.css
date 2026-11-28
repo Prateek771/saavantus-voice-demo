@@ -273,6 +273,7 @@ em {
   min-height: 44px;
   display: flex;
   align-items: center;
+  white-space: nowrap;
 }
 .nav-links > a[aria-current="page"]:after {
   position: absolute;
@@ -285,6 +286,7 @@ em {
 }
 .nav-cta {
   margin-left: 25px;
+  white-space: nowrap;
 }
 .menu-toggle {
   display: none;
@@ -351,7 +353,7 @@ em {
 .notice-box p:last-child {
   margin-bottom: 0;
 }
-@media (min-width: 801px) and (max-width: 1050px) {
+@media (min-width: 921px) and (max-width: 1120px) {
   .nav-links {
     gap: 18px;
   }
@@ -363,10 +365,7 @@ em {
     height: 60px;
   }
 }
-@media (max-width: 800px) {
-  .container {
-    padding-inline: 22px;
-  }
+@media (max-width: 920px) {
   .nav-wrap {
     min-height: 76px;
   }
@@ -396,6 +395,11 @@ em {
   }
   .nav-cta {
     margin-left: 0;
+  }
+}
+@media (max-width: 800px) {
+  .container {
+    padding-inline: 22px;
   }
   .preview-detail {
     font-size: 11px;
