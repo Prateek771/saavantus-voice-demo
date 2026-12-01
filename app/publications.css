@@ -1,0 +1,109 @@
+.publications-page {
+  padding-block: clamp(56px, 7vw, 96px) clamp(72px, 8vw, 112px);
+}
+.publications-intro {
+  padding-bottom: clamp(36px, 5vw, 64px);
+}
+.publications-intro h1 {
+  max-width: 21ch;
+  margin-bottom: 24px;
+  font-size: clamp(2.7rem, 5.2vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.publications-intro > p {
+  max-width: 61ch;
+  margin-bottom: 0;
+  color: var(--body);
+  font-size: 1.075rem;
+  line-height: 1.65;
+}
+.publications-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.publication-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+  padding-block: clamp(32px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+}
+.publication-cover {
+  margin: 0;
+}
+.publication-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 12px 28px rgba(23, 36, 42, 0.12);
+}
+.publication-details h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.publication-author,
+.publication-meta,
+.publication-formats {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.publication-formats {
+  color: var(--body);
+  font-weight: 500;
+}
+.publication-tagline {
+  margin: 20px 0 8px;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.publication-summary {
+  max-width: 62ch;
+  margin: 0 0 16px;
+  color: var(--body);
+  line-height: 1.65;
+}
+.publication-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.publication-facts div {
+  display: flex;
+  gap: 6px;
+}
+.publication-facts dt {
+  font-weight: 500;
+}
+.publication-facts dd {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .publication-row {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .publication-cover {
+    width: min(70%, 260px);
+    justify-self: center;
+  }
+  .publication-details .button {
+    width: 100%;
+  }
+}
