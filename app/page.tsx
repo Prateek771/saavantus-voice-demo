@@ -5,7 +5,6 @@ import { VoiceScene } from "@/components/voice-scene";
 import { Icon } from "@/components/ui";
 import { services } from "@/lib/services";
 import { Framework4A } from "@/components/framework-4a";
-import { Publications } from "@/components/publications";
 import "./marketing.css";
 import "./home.css";
 
@@ -345,8 +344,6 @@ export default function Home() {
           </p>
         </div>
       </section>
-
-      <Publications />
 
       <section className="home-contact-band" aria-labelledby="contact-heading">
         <div className="container">

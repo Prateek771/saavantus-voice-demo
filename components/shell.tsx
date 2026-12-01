@@ -86,7 +86,8 @@ export function Header() {
               AI Discovery
             </Link>
             <Link
-              href={path === "/" ? "#publications" : "/#publications"}
+              href="/publications"
+              aria-current={path === "/publications" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
               Publications
@@ -106,6 +107,7 @@ export function Header() {
   );
 }
 export function Footer() {
+  const path = usePathname();
   return (
     <footer className="saavantus-footer">
       <div className="container">
@@ -145,7 +147,12 @@ export function Footer() {
               Healthcare receptionist
             </Link>
             <Link href="/ai-discovery">AI Discovery</Link>
-            <Link href="/#publications">Publications</Link>
+            <Link
+              href="/publications"
+              aria-current={path === "/publications" ? "page" : undefined}
+            >
+              Publications
+            </Link>
             <Link href="/contact">Contact form</Link>
             <a
               className="footer-founder-link"
